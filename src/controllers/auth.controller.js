@@ -6,11 +6,11 @@ export async function signup(req,res){
     try{
         const {email, password} = req.body
         if(!email || !password){
-            res.status(400).json({message: "Email and password are required"});
+            return res.status(400).json({message: "Email and password are required"});
         }
         const [result] = await db.execute('SELECT id, email FROM users WHERE email = ?',[email]);
         if(result.length>0){
-            res.status(409).json({message: "User with that email already exist!"});
+            return res.status(409).json({message: "User with that email already exist!"});
         }
         const hashedPassword = await bcrypt.hash(password, 10);
         const [user] = await db.execute('INSERT INTO users(email, password_hash) VALUES (?,?)',[email, hashedPassword]);
@@ -25,15 +25,15 @@ export async function login(req,res){
     try{
         const {email, password} = req.body
         if(!email || !password){
-            res.status(400).json({message: "Email and password are required"});
+            return res.status(400).json({message: "Email and password are required"});
         }
         const [result] = await db.execute('SELECT * FROM users WHERE email = ?',[email]);
         if(result.length === 0){
-            res.status(401).json({message: "Invalid email or password!"});
+            return res.status(401).json({message: "Invalid email or password!"});
         }
         const isValid = await bcrypt.compare(password, result[0].password_hash);
         if(!isValid){
-            res.status(401).json({message: "Invalid email or password!"});
+            return res.status(401).json({message: "Invalid email or password!"});
         }
         res.cookie('accessToken', signAccess({userId: result[0].id}),{
             httpOnly: true,
